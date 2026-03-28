@@ -6,53 +6,44 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Component\Datetime\TimeInterface;
 use Drupal\node\Entity\Node;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
-class EventController extends ControllerBase
-{
+class EventController extends ControllerBase {
 
   public function __construct(
     protected Connection $database,
     EntityTypeManagerInterface $entityTypeManager,
-    AccountProxyInterface $currentUser
+    AccountProxyInterface $currentUser,
+    protected TimeInterface $time
   ) {
     $this->entityTypeManager = $entityTypeManager;
     $this->currentUser = $currentUser;
   }
 
-  public static function create(ContainerInterface $container): static
-  {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('database'),
       $container->get('entity_type.manager'),
-      $container->get('current_user')
+      $container->get('current_user'),
+      $container->get('datetime.time')
     );
   }
 
-  private function formatDate(?string $date): string
-  {
+  private function formatDate(?string $date): string {
     if (!$date) return '';
     $months = [
-      '01' => 'enero',
-      '02' => 'febrero',
-      '03' => 'marzo',
-      '04' => 'abril',
-      '05' => 'mayo',
-      '06' => 'junio',
-      '07' => 'julio',
-      '08' => 'agosto',
-      '09' => 'septiembre',
-      '10' => 'octubre',
-      '11' => 'noviembre',
-      '12' => 'diciembre',
+      '01' => 'enero', '02' => 'febrero', '03' => 'marzo',
+      '04' => 'abril', '05' => 'mayo', '06' => 'junio',
+      '07' => 'julio', '08' => 'agosto', '09' => 'septiembre',
+      '10' => 'octubre', '11' => 'noviembre', '12' => 'diciembre',
     ];
     [$year, $month, $day] = explode('-', $date);
     return ltrim($day, '0') . ' de ' . $months[$month] . ' de ' . $year;
   }
 
-  public function listEvents(): array
-  {
+  public function listEvents(): array {
     $storage = $this->entityTypeManager->getStorage('node');
 
     $query = $storage->getQuery()
@@ -103,8 +94,7 @@ class EventController extends ControllerBase
     ];
   }
 
-  public function eventDetail($node): array
-  {
+  public function eventDetail($node): array {
     if (is_numeric($node)) {
       $node = Node::load($node);
     }
@@ -145,8 +135,7 @@ class EventController extends ControllerBase
     ];
   }
 
-  public function registerAjax($node): \Symfony\Component\HttpFoundation\JsonResponse
-  {
+  public function registerAjax($node): \Symfony\Component\HttpFoundation\JsonResponse {
     if (is_numeric($node)) {
       $node = Node::load($node);
     }
@@ -170,9 +159,9 @@ class EventController extends ControllerBase
 
     if ($already) {
       return new \Symfony\Component\HttpFoundation\JsonResponse([
-        'success'          => false,
+        'success'            => false,
         'already_registered' => true,
-        'message'          => 'Ya estás registrado en este evento.',
+        'message'            => 'Ya estás registrado en este evento.',
       ]);
     }
 
@@ -180,7 +169,7 @@ class EventController extends ControllerBase
       ->fields([
         'event_id' => $event_id,
         'user_id'  => $user_id,
-        'created'  => \Drupal::time()->getRequestTime(),
+        'created'  => $this->time->getRequestTime(),
       ])
       ->execute();
 
@@ -196,4 +185,5 @@ class EventController extends ControllerBase
       'count'   => (int) $count,
     ]);
   }
+
 }
