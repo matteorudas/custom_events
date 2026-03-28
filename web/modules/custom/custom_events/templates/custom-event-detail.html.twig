@@ -1,0 +1,268 @@
+<style>
+  .me-detail-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .me-back-link {
+    color: #634295;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .me-back-link:hover {
+    text-decoration: underline;
+  }
+
+  .me-detail-header {
+    background: linear-gradient(135deg, #634295, #8a5dc7);
+    color: white;
+    padding: 40px 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  .me-detail-header h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .me-detail-badge {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  .me-detail-body {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .me-detail-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .me-detail-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .me-detail-meta-item .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #634295;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .me-detail-meta-item .value {
+    font-size: 16px;
+    color: #333;
+  }
+
+  .me-detail-description {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.8;
+  }
+
+  .me-detail-footer {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .me-detail-inscritos .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #634295;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .me-detail-inscritos .value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .me-btn-register {
+    background-color: #634295;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .me-btn-register:hover:not(:disabled) {
+    background-color: #4e3278;
+  }
+
+  .me-btn-register.registered {
+    background-color: #888;
+    cursor: not-allowed;
+  }
+
+  .me-btn-login {
+    background-color: transparent;
+    color: #634295;
+    border: 2px solid #634295;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+  }
+
+  .me-btn-login:hover {
+    background-color: #634295;
+    color: white;
+  }
+
+  .me-toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: #634295;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .me-toast.show { opacity: 1; transform: translateY(0); }
+  .me-toast.error { background: #c0392b; }
+  .me-toast.warning { background: #e67e22; }
+</style>
+
+<div class="me-detail-container">
+  <a href="{{ path('custom_events.list') }}" class="me-back-link">← Volver a eventos</a>
+
+  <div class="me-detail-header">
+    <h1>{{ event.title }}</h1>
+    <span class="me-detail-badge">👥 {{ event.registered }} inscritos</span>
+  </div>
+
+  <div class="me-detail-body">
+    <div class="me-detail-meta">
+      <div class="me-detail-meta-item">
+        <span class="label">Fecha</span>
+        <span class="value">📅 {{ event.date }}</span>
+      </div>
+      <div class="me-detail-meta-item">
+        <span class="label">País</span>
+        <span class="value">🌎 {{ event.country }}</span>
+      </div>
+    </div>
+    <div class="me-detail-description">
+      {{ event.description|raw }}
+    </div>
+  </div>
+
+  <div class="me-detail-footer">
+    <div class="me-detail-inscritos">
+      <span class="label">Total inscritos</span>
+      <span class="value" id="detail-count">👥 {{ event.registered }}</span>
+    </div>
+
+    {% if not event.user_logged_in %}
+      <a href="{{ path('user.login') }}" class="me-btn-login">
+        Inicia sesión para registrarte
+      </a>
+    {% elseif event.user_registered %}
+      <button class="me-btn-register registered" disabled>
+        ✓ Ya estás registrado
+      </button>
+    {% else %}
+      <button class="me-btn-register" onclick="registerEvent(this, {{ event.id }})">
+        Registrarse
+      </button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="me-toast" id="me-toast"></div>
+
+<script>
+function showToast(message, type = '') {
+  const toast = document.getElementById('me-toast');
+  toast.textContent = message;
+  toast.className = 'me-toast' + (type ? ' ' + type : '');
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function registerEvent(btn, eventId) {
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+
+  fetch('{{ base_path }}events/register-ajax/' + eventId, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showToast('✅ ' + data.message);
+      btn.textContent = '✓ Registrado';
+      btn.classList.add('registered');
+
+      const count = document.getElementById('detail-count');
+      if (count) count.textContent = '👥 ' + data.count;
+    } else if (data.already_registered) {
+      showToast('⚠️ ' + data.message, 'warning');
+      btn.textContent = '✓ Registrado';
+      btn.classList.add('registered');
+    } else {
+      showToast('❌ ' + data.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Registrarse';
+    }
+  })
+  .catch(() => {
+    showToast('❌ Ocurrió un error.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Registrarse';
+  });
+}
+</script>

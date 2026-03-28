@@ -1,0 +1,288 @@
+<style>
+  .me-events-header {
+    background-color: #634295;
+    color: white;
+    padding: 32px 24px;
+    border-radius: 12px;
+    margin-bottom: 32px;
+  }
+
+  .me-events-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .me-events-header p {
+    margin: 8px 0 0;
+    opacity: 0.85;
+    font-size: 15px;
+  }
+
+  .me-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .me-event-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .me-event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(99,66,149,0.15);
+  }
+
+  .me-event-card-header {
+    background: linear-gradient(135deg, #634295, #8a5dc7);
+    padding: 20px;
+    color: white;
+  }
+
+  .me-event-card-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .me-event-card-body {
+    padding: 20px;
+    flex: 1;
+  }
+
+  .me-event-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .me-event-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .me-event-meta-item span.label {
+    font-weight: 600;
+    color: #634295;
+    min-width: 80px;
+  }
+
+  .me-event-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 16px;
+  }
+
+  .me-event-card-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .me-badge-inscritos {
+    background: #f3eeff;
+    color: #634295;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .me-btn-register {
+    background-color: #634295;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .me-btn-register:hover:not(:disabled) {
+    background-color: #4e3278;
+    color: white;
+  }
+
+  .me-btn-register.registered {
+    background-color: #888;
+    cursor: not-allowed;
+  }
+
+  .me-btn-login {
+    background-color: transparent;
+    color: #634295;
+    border: 2px solid #634295;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+  }
+
+  .me-btn-login:hover {
+    background-color: #634295;
+    color: white;
+  }
+
+  .me-toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: #634295;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .me-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .me-toast.error { background: #c0392b; }
+  .me-toast.warning { background: #e67e22; }
+
+  .me-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #888;
+    font-size: 16px;
+  }
+</style>
+
+<div class="me-events-header">
+  <h1>Eventos</h1>
+  <p>Descubre y regístrate en nuestros próximos eventos</p>
+</div>
+
+{% if events %}
+  <div class="me-events-grid">
+    {% for event in events %}
+      <div class="me-event-card">
+        <div class="me-event-card-header">
+          <a href="{{ base_path }}events/{{ event.id }}" style="text-decoration:none;">
+           <h2>{{ event.title }}</h2>
+          </a>
+        </div>
+        <div class="me-event-card-body">
+          <div class="me-event-meta">
+            <div class="me-event-meta-item">
+              <span class="label">Fecha:</span>
+              <span>{{ event.date }}</span>
+            </div>
+            <div class="me-event-meta-item">
+              <span class="label">País:</span>
+              <span>{{ event.country }}</span>
+            </div>
+          </div>
+          <div class="me-event-description">
+            {{ event.description|raw }}
+          </div>
+        </div>
+        <div class="me-event-card-footer">
+          <span class="me-badge-inscritos">👥 {{ event.registered }} inscritos</span>
+          {% if not event.user_logged_in %}
+            <a href="{{ path('user.login') }}" class="me-btn-login">
+              Inicia sesión para registrarte
+            </a>
+          {% elseif event.user_registered %}
+            <button class="me-btn-register registered" disabled>
+              ✓ Registrado
+            </button>
+          {% else %}
+            <button
+              class="me-btn-register"
+              onclick="registerEvent(this, {{ event.id }})">
+              Registrarse
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="me-empty">
+    <p>No hay eventos disponibles en este momento.</p>
+  </div>
+{% endif %}
+
+<div class="me-toast" id="me-toast"></div>
+
+<script>
+function showToast(message, type = '') {
+  const toast = document.getElementById('me-toast');
+  toast.textContent = message;
+  toast.className = 'me-toast' + (type ? ' ' + type : '');
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function registerEvent(btn, eventId) {
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+
+  fetch('{{ base_path }}events/register-ajax/' + eventId, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showToast('✅ ' + data.message);
+      btn.textContent = '✓ Registrado';
+      btn.classList.add('registered');
+
+      const badge = btn.closest('.me-event-card').querySelector('.me-badge-inscritos');
+      badge.textContent = '👥 ' + data.count + ' inscritos';
+    } else if (data.already_registered) {
+      showToast('⚠️ ' + data.message, 'warning');
+      btn.textContent = '✓ Registrado';
+      btn.classList.add('registered');
+    } else {
+      showToast('❌ ' + data.message, 'error');
+      btn.disabled = false;
+      btn.textContent = 'Registrarse';
+    }
+  })
+  .catch(() => {
+    showToast('❌ Ocurrió un error. Intenta de nuevo.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Registrarse';
+  });
+}
+</script>

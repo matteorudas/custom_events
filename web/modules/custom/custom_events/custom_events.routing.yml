@@ -1,0 +1,34 @@
+custom_events.register:
+  path: '/events/register/{node}'
+  defaults:
+    _form: '\Drupal\custom_events\Form\EventRegisterForm'
+    _title: 'Registrarse para el Evento'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    node: \d+
+
+custom_events.list:
+  path: '/events'
+  defaults:
+    _controller: '\Drupal\custom_events\Controller\EventController::listEvents'
+    _title: 'Eventos'
+  requirements:
+    _permission: 'access content'
+
+custom_events.register_ajax:
+  path: '/events/register-ajax/{node}'
+  defaults:
+    _controller: '\Drupal\custom_events\Controller\EventController::registerAjax'
+    _title: 'Registrarse'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    node: \d+
+
+custom_events.detail:
+  path: '/events/{node}'
+  defaults:
+    _controller: '\Drupal\custom_events\Controller\EventController::eventDetail'
+    _title: 'Detalle del Evento'
+  requirements:
+    _permission: 'access content'
+    node: \d+

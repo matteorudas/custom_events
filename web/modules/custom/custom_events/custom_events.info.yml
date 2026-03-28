@@ -1,0 +1,5 @@
+name: Custom Events
+type: module
+description: 'Módulo personalizado para gestión de eventos.'
+core_version_requirement: ^10 || ^11
+package: Custom

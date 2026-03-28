@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_country
+    - node.type.event
+id: node.event.field_event_country
+field_name: field_event_country
+entity_type: node
+bundle: event
+label: 'Event Country'
+field_type: string
+required: true
+settings: {}
+default_value: {}

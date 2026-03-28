@@ -1,0 +1,18 @@
+# Drupal
+web/sites/default/files/
+web/sites/default/settings.php
+web/sites/default/settings.local.php
+
+# Composer
+vendor/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

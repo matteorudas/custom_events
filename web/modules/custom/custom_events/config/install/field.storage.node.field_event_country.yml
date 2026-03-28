@@ -1,0 +1,12 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_event_country
+field_name: field_event_country
+entity_type: node
+type: string
+settings:
+  max_length: 255
+cardinality: 1

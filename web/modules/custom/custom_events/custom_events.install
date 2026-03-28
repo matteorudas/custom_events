@@ -1,0 +1,46 @@
+<?php
+
+/**
+ * Implements hook_schema().
+ */
+function custom_events_schema() {
+  $schema['custom_event_registrations'] = [
+    'description' => 'Stores event registrations.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Primary key.',
+      ],
+      'event_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Node ID of the event.',
+      ],
+      'user_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'User ID.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'Timestamp of registration.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'event_user' => ['event_id', 'user_id'],
+    ],
+    'indexes' => [
+      'event_id' => ['event_id'],
+      'user_id' => ['user_id'],
+    ],
+  ];
+
+  return $schema;
+}

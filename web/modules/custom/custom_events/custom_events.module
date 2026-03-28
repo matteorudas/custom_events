@@ -1,0 +1,34 @@
+<?php
+
+/**
+ * @file
+ * Custom Events module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_alter().
+ */
+function custom_events_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  if ($form_id === 'node_event_form' || $form_id === 'node_event_edit_form') {
+    $countries = \Drupal::service('custom_events.countries_service')->getCountries();
+    $form['field_event_country']['widget'][0]['value']['#type'] = 'select';
+    $form['field_event_country']['widget'][0]['value']['#options'] = $countries;
+    $form['field_event_country']['widget'][0]['value']['#empty_option'] = '- Selecciona un país -';
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function custom_events_theme() {
+  return [
+    'custom_events_list' => [
+      'variables' => ['events' => []],
+    ],
+    'custom_event_detail' => [
+      'variables' => ['event' => []],
+    ],
+  ];
+}
